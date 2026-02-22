@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greeting App - Test Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #667eea;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-case {
+            background: #16213e;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .test-name {
+            flex: 1;
+        }
+        .test-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .test-status.pass {
+            background: #00b894;
+            color: white;
+        }
+        .test-status.fail {
+            background: #e74c3c;
+            color: white;
+        }
+        .test-status.running {
+            background: #f39c12;
+            color: white;
+        }
+        .test-status.pending {
+            background: #636e72;
+            color: white;
+        }
+        .summary {
+            margin-top: 30px;
+            padding: 20px;
+            background: #16213e;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .summary h2 {
+            margin-bottom: 15px;
+        }
+        .summary-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+        .stat {
+            font-size: 1.2rem;
+        }
+        .stat.passed { color: #00b894; }
+        .stat.failed { color: #e74c3c; }
+        .run-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .run-btn:hover {
+            transform: scale(1.05);
+        }
+        .run-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .iframe-container {
+            margin-top: 30px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        iframe {
+            width: 100%;
+            height: 500px;
+            border: none;
+        }
+        .log {
+            margin-top: 20px;
+            background: #0f0f1a;
+            padding: 15px;
+            border-radius: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 3px 0;
+        }
+        .log-entry.info { color: #74b9ff; }
+        .log-entry.success { color: #00b894; }
+        .log-entry.error { color: #e74c3c; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Greeting App Test Suite</h1>
+        
+        <button class="run-btn" id="runTests">Run All Tests</button>
+        
+        <div id="testCases">
+            <div class="test-case" id="test1">
+                <span class="test-name">1. Label "Enter your Name" exists</span>
+                <span class="test-status pending">PENDING</span>
+            </div>
+            <div class="test-case" id="test2">
+                <span class="test-name">2. Text input with placeholder "Type your name here" exists</span>
+                <span class="test-status pending">PENDING</span>
+            </div>
+            <div class="test-case" id="test3">
+                <span class="test-name">3. Button labeled "Greet" exists</span>
+                <span class="test-status pending">PENDING</span>
+            </div>
+            <div class="test-case" id="test4">
+                <span class="test-name">4. Clicking Greet shows "Hello, [name]" message</span>
+                <span class="test-status pending">PENDING</span>
+            </div>
+            <div class="test-case" id="test5">
+                <span class="test-name">5. Empty name shows validation message</span>
+                <span class="test-status pending">PENDING</span>
+            </div>
+            <div class="test-case" id="test6">
+                <span class="test-name">6. Animation triggers on button click</span>
+                <span class="test-status pending">PENDING</span>
+            </div>
+            <div class="test-case" id="test7">
+                <span class="test-name">7. Animation container clears properly</span>
+                <span class="test-status pending">PENDING</span>
+            </div>
+            <div class="test-case" id="test8">
+                <span class="test-name">8. Random animation selection (testing 3 different animations)</span>
+                <span class="test-status pending">PENDING</span>
+            </div>
+            <div class="test-case" id="test9">
+                <span class="test-name">9. UI is centered on page</span>
+                <span class="test-status pending">PENDING</span>
+            </div>
+            <div class="test-case" id="test10">
+                <span class="test-name">10. Enter key triggers greeting</span>
+                <span class="test-status pending">PENDING</span>
+            </div>
+        </div>
+        
+        <div class="summary" id="summary" style="display: none;">
+            <h2>Test Results</h2>
+            <div class="summary-stats">
+                <span class="stat passed">Passed: <span id="passedCount">0</span></span>
+                <span class="stat failed">Failed: <span id="failedCount">0</span></span>
+            </div>
+        </div>
+        
+        <div class="log" id="log"></div>
+        
+        <div class="iframe-container">
+            <iframe id="appFrame" src="index.html"></iframe>
+        </div>
+    </div>
+
+    <script>
+        const log = document.getElementById('log');
+        const runBtn = document.getElementById('runTests');
+        const appFrame = document.getElementById('appFrame');
+        let passed = 0;
+        let failed = 0;
+
+        function logMessage(message, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function updateTestStatus(testId, status) {
+            const testCase = document.getElementById(testId);
+            const statusEl = testCase.querySelector('.test-status');
+            statusEl.className = `test-status ${status.toLowerCase()}`;
+            statusEl.textContent = status.toUpperCase();
+            
+            if (status === 'pass') passed++;
+            if (status === 'fail') failed++;
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function runTests() {
+            passed = 0;
+            failed = 0;
+            
+            runBtn.disabled = true;
+            log.innerHTML = '';
+            
+            // Reset all tests to pending
+            for (let i = 1; i <= 10; i++) {
+                updateTestStatus(`test${i}`, 'pending');
+            }
+            passed = 0;
+            failed = 0;
+            
+            // Wait for iframe to load
+            await sleep(1000);
+            
+            const appDoc = appFrame.contentDocument || appFrame.contentWindow.document;
+            const appWin = appFrame.contentWindow;
+            
+            logMessage('Starting test suite...', 'info');
+            
+            // Test 1: Label exists
+            logMessage('Test 1: Checking for label...', 'info');
+            updateTestStatus('test1', 'running');
+            await sleep(300);
+            const label = appDoc.querySelector('label');
+            if (label && label.textContent.includes('Enter your Name')) {
+                updateTestStatus('test1', 'pass');
+                logMessage('✓ Label "Enter your Name" found', 'success');
+            } else {
+                updateTestStatus('test1', 'fail');
+                logMessage('✗ Label not found or incorrect text', 'error');
+            }
+            
+            // Test 2: Input with placeholder
+            logMessage('Test 2: Checking for input placeholder...', 'info');
+            updateTestStatus('test2', 'running');
+            await sleep(300);
+            const input = appDoc.getElementById('nameInput');
+            if (input && input.placeholder === 'Type your name here') {
+                updateTestStatus('test2', 'pass');
+                logMessage('✓ Input with correct placeholder found', 'success');
+            } else {
+                updateTestStatus('test2', 'fail');
+                logMessage(`✗ Input placeholder incorrect: "${input?.placeholder}"`, 'error');
+            }
+            
+            // Test 3: Greet button
+            logMessage('Test 3: Checking for Greet button...', 'info');
+            updateTestStatus('test3', 'running');
+            await sleep(300);
+            const btn = appDoc.getElementById('greetBtn');
+            if (btn && btn.textContent.trim().toLowerCase() === 'greet') {
+                updateTestStatus('test3', 'pass');
+                logMessage('✓ Greet button found', 'success');
+            } else {
+                updateTestStatus('test3', 'fail');
+                logMessage('✗ Greet button not found or incorrect label', 'error');
+            }
+            
+            // Test 4: Greeting message
+            logMessage('Test 4: Testing greeting functionality...', 'info');
+            updateTestStatus('test4', 'running');
+            await sleep(300);
+            input.value = 'John';
+            btn.click();
+            await sleep(500);
+            const output = appDoc.getElementById('greetingOutput');
+            if (output && output.textContent.includes('Hello') && output.textContent.includes('John')) {
+                updateTestStatus('test4', 'pass');
+                logMessage('✓ Greeting "Hello, John!" displayed correctly', 'success');
+            } else {
+                updateTestStatus('test4', 'fail');
+                logMessage(`✗ Greeting incorrect: "${output?.textContent}"`, 'error');
+            }
+            
+            // Wait for animation to clear
+            await sleep(3000);
+            
+            // Test 5: Empty name validation
+            logMessage('Test 5: Testing empty name validation...', 'info');
+            updateTestStatus('test5', 'running');
+            await sleep(300);
+            input.value = '';
+            btn.click();
+            await sleep(500);
+            if (output && output.textContent.toLowerCase().includes('please enter')) {
+                updateTestStatus('test5', 'pass');
+                logMessage('✓ Validation message shown for empty name', 'success');
+            } else {
+                updateTestStatus('test5', 'fail');
+                logMessage('✗ Validation message not shown', 'error');
+            }
+            
+            await sleep(500);
+            
+            // Test 6: Animation triggers
+            logMessage('Test 6: Testing animation trigger...', 'info');
+            updateTestStatus('test6', 'running');
+            await sleep(300);
+            input.value = 'TestUser';
+            const animContainer = appDoc.getElementById('animation-container');
+            const childrenBefore = animContainer.children.length;
+            btn.click();
+            await sleep(500);
+            const childrenAfter = animContainer.children.length;
+            if (childrenAfter > childrenBefore) {
+                updateTestStatus('test6', 'pass');
+                logMessage(`✓ Animation triggered (${childrenAfter} elements created)`, 'success');
+            } else {
+                updateTestStatus('test6', 'fail');
+                logMessage('✗ No animation elements created', 'error');
+            }
+            
+            // Test 7: Animation clears
+            logMessage('Test 7: Testing animation cleanup...', 'info');
+            updateTestStatus('test7', 'running');
+            await sleep(5500); // Wait for animation to complete and clear
+            const childrenAfterClear = animContainer.children.length;
+            if (childrenAfterClear === 0) {
+                updateTestStatus('test7', 'pass');
+                logMessage('✓ Animation container cleared properly', 'success');
+            } else {
+                updateTestStatus('test7', 'fail');
+                logMessage(`✗ Animation container not cleared (${childrenAfterClear} elements remaining)`, 'error');
+            }
+            
+            // Test 8: Random animation selection
+            logMessage('Test 8: Testing random animation selection (running 10 times)...', 'info');
+            updateTestStatus('test8', 'running');
+            const animationsTriggered = new Set();
+            
+            // Store original random
+            const originalRandom = appWin.Math.random;
+            let randomCallCount = 0;
+            
+            // Test with different random values
+            for (let i = 0; i < 10; i++) {
+                await sleep(3500); // Wait for previous animation to clear
+                input.value = `User${i}`;
+                btn.click();
+                await sleep(200);
+                
+                // Check what type of elements were created to determine animation type
+                const elements = animContainer.querySelectorAll('*');
+                let animType = 'unknown';
+                
+                for (const el of elements) {
+                    if (el.classList.contains('confetti')) {
+                        animType = 'confetti';
+                        break;
+                    } else if (el.classList.contains('party-popper') || el.classList.contains('streamer')) {
+                        animType = 'partyPopper';
+                        break;
+                    } else if (el.classList.contains('glow-particle') || el.classList.contains('glow-ring')) {
+                        animType = 'glowingBurst';
+                        break;
+                    }
+                }
+                
+                if (animType !== 'unknown') {
+                    animationsTriggered.add(animType);
+                    logMessage(`  Animation ${i + 1}: ${animType}`, 'info');
+                }
+            }
+            
+            if (animationsTriggered.size >= 2) {
+                updateTestStatus('test8', 'pass');
+                logMessage(`✓ Multiple animation types triggered: ${Array.from(animationsTriggered).join(', ')}`, 'success');
+            } else {
+                updateTestStatus('test8', 'fail');
+                logMessage(`✗ Only ${animationsTriggered.size} animation type(s) triggered`, 'error');
+            }
+            
+            await sleep(3500);
+            
+            // Test 9: UI is centered
+            logMessage('Test 9: Testing UI centering...', 'info');
+            updateTestStatus('test9', 'running');
+            await sleep(300);
+            const card = appDoc.querySelector('.greeting-card');
+            if (card) {
+                const rect = card.getBoundingClientRect();
+                const windowWidth = appWin.innerWidth;
+                const cardCenter = rect.left + rect.width / 2;
+                const windowCenter = windowWidth / 2;
+                const tolerance = 50; // Allow 50px tolerance
+                
+                if (Math.abs(cardCenter - windowCenter) < tolerance) {
+                    updateTestStatus('test9', 'pass');
+                    logMessage('✓ UI is centered on page', 'success');
+                } else {
+                    updateTestStatus('test9', 'fail');
+                    logMessage(`✗ UI not centered (offset: ${Math.abs(cardCenter - windowCenter)}px)`, 'error');
+                }
+            } else {
+                updateTestStatus('test9', 'fail');
+                logMessage('✗ Greeting card not found', 'error');
+            }
+            
+            // Test 10: Enter key triggers greeting
+            logMessage('Test 10: Testing Enter key functionality...', 'info');
+            updateTestStatus('test10', 'running');
+            await sleep(3500); // Wait for animation to clear
+            input.value = 'EnterTest';
+            const event = new KeyboardEvent('keypress', { key: 'Enter' });
+            input.dispatchEvent(event);
+            await sleep(500);
+            if (output.textContent.includes('EnterTest')) {
+                updateTestStatus('test10', 'pass');
+                logMessage('✓ Enter key triggers greeting', 'success');
+            } else {
+                updateTestStatus('test10', 'fail');
+                logMessage('✗ Enter key did not trigger greeting', 'error');
+            }
+            
+            // Show summary
+            document.getElementById('summary').style.display = 'block';
+            document.getElementById('passedCount').textContent = passed;
+            document.getElementById('failedCount').textContent = failed;
+            
+            logMessage(`\nTest suite complete: ${passed} passed, ${failed} failed`, passed === 10 ? 'success' : 'error');
+            
+            runBtn.disabled = false;
+        }
+
+        runBtn.addEventListener('click', runTests);
+        
+        // Auto-run tests when iframe loads
+        appFrame.addEventListener('load', () => {
+            logMessage('Application loaded. Click "Run All Tests" to start.', 'info');
+        });
+    </script>
+</body>
+</html>
